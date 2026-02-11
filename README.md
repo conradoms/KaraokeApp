@@ -14,7 +14,12 @@ A fun, real-time karaoke party game built with **React Native** & **Expo**. Gene
 
 ## 📱 Screenshots
 
-> *Coming soon*
+<p align="center">
+  <img src="screenshots/screenshot_1.jpeg" width="200" alt="Setup Screen" />
+  <img src="screenshots/screenshot_2.jpeg" width="200" alt="Game Screen" />
+  <img src="screenshots/screenshot_3.jpeg" width="200" alt="Word Generated" />
+  <img src="screenshots/screenshot_4.jpeg" width="200" alt="Tutorial" />
+</p>
 
 ## 🛠️ Tech Stack
 
