@@ -1,68 +1,94 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text, StatusBar, Alert, Platform } from 'react-native';
+import React, { useState, useRef, useCallback } from 'react';
+import { View, StyleSheet, TouchableOpacity, Text, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAudioPlayer } from 'expo-audio';
 import { words } from '../data/words';
 import ScoreBoard from '../components/ScoreBoard';
 import WordDisplay from '../components/WordDisplay';
+import CountdownTimer from '../components/CountdownTimer';
+import SongExamplesModal from '../components/SongExamplesModal';
 import { Mic, RefreshCw, LogOut } from 'lucide-react-native';
 
-const GameScreen = ({ participants, language, onUpdateParticipants, onExit }) => {
-    const [currentWord, setCurrentWord] = useState('');
-    const [generatorIndex, setGeneratorIndex] = useState(0);
+const beepSource = require('../../assets/beep.mp3');
+
+const GameScreen = ({ groups, includeEnglish, onUpdateGroups, onExit }) => {
+    const [currentWordObj, setCurrentWordObj] = useState(null);
     const [gameActive, setGameActive] = useState(false);
+    const [timerRunning, setTimerRunning] = useState(false);
+    const [showSongModal, setShowSongModal] = useState(false);
 
-    // Histórico para evitar repetições
-    const [wordHistory, setWordHistory] = useState([]);
+    // Histórico para evitar repetições (toda a partida)
+    const [usedWords, setUsedWords] = useState([]);
 
-    const currentGenerator = participants[generatorIndex];
+    // Audio player para o beep
+    const player = useAudioPlayer(beepSource);
+
+    const getWordPool = useCallback(() => {
+        let pool = [...words.pt];
+        if (includeEnglish) {
+            pool = [...pool, ...words.en];
+        }
+        return pool;
+    }, [includeEnglish]);
 
     const generateWord = () => {
-        // Seleciona a lista baseada no idioma
-        const wordList = words[language];
+        const fullPool = getWordPool();
 
-        // Filtra palavras que não estão no histórico recente
-        const availableWords = wordList.filter(w => !wordHistory.includes(w));
+        // Filtra palavras já usadas nesta partida
+        const availableWords = fullPool.filter(
+            w => !usedWords.includes(w.palavra)
+        );
 
-        // Se acabarem as palavras "frescas", limpa parcialmente o histórico
+        // Se acabaram as palavras, reseta
         let pool = availableWords;
         if (availableWords.length === 0) {
-            setWordHistory([]); // Reset drástico ou poderia ser parcial
-            pool = wordList;
+            setUsedWords([]);
+            pool = fullPool;
         }
 
         const randomIndex = Math.floor(Math.random() * pool.length);
-        const newWord = pool[randomIndex];
+        const wordObj = pool[randomIndex];
 
-        setCurrentWord(newWord);
+        setCurrentWordObj(wordObj);
         setGameActive(true);
+        setTimerRunning(true);
 
-        // Atualiza histórico (mantém últimas 30)
-        setWordHistory(prev => {
-            const newHistory = [...prev, newWord];
-            if (newHistory.length > 30) {
-                return newHistory.slice(newHistory.length - 30);
-            }
-            return newHistory;
-        });
+        // Registra palavra como usada
+        setUsedWords(prev => [...prev, wordObj.palavra]);
     };
 
-    const handleAddPoint = (participantId) => {
-        const updatedParticipants = participants.map(p => {
-            if (p.id === participantId) {
-                return { ...p, score: p.score + 1 };
+    const handleAddPoint = (groupId) => {
+        const updatedGroups = groups.map(g => {
+            if (g.id === groupId) {
+                return { ...g, score: g.score + 1 };
             }
-            return p;
+            return g;
         });
-        onUpdateParticipants(updatedParticipants);
+        onUpdateGroups(updatedGroups);
 
-        // Avança para o próximo gerador e reseta a palavra
-        nextTurn();
+        // Reseta a rodada
+        resetRound();
     };
 
-    const nextTurn = () => {
+    const resetRound = () => {
         setGameActive(false);
-        setCurrentWord('');
-        setGeneratorIndex((prev) => (prev + 1) % participants.length);
+        setTimerRunning(false);
+        setCurrentWordObj(null);
+        setShowSongModal(false);
+    };
+
+    const handleTimeUp = async () => {
+        setTimerRunning(false);
+        try {
+            player.seekTo(0);
+            player.play();
+        } catch (e) {
+            console.log('Erro ao tocar beep:', e);
+        }
+    };
+
+    const handleSkip = () => {
+        resetRound();
     };
 
     return (
@@ -78,27 +104,37 @@ const GameScreen = ({ participants, language, onUpdateParticipants, onExit }) =>
             </View>
 
             <ScoreBoard
-                participants={participants}
+                groups={groups}
                 onAddPoint={handleAddPoint}
-                currentGeneratorId={currentGenerator?.id}
             />
 
             <View style={styles.mainArea}>
                 {gameActive ? (
                     <View style={styles.activeGameContainer}>
-                        <WordDisplay word={currentWord} />
+                        <WordDisplay
+                            word={currentWordObj?.palavra}
+                            onShowExamples={() => setShowSongModal(true)}
+                        />
+
+                        <CountdownTimer
+                            isRunning={timerRunning}
+                            onTimeUp={handleTimeUp}
+                        />
+
                         <Text style={styles.instructionText}>
-                            Quem cantar primeiro ganha o ponto!
-                            Toque no +1 do vencedor.
+                            Quem cantar primeiro ganha o ponto!{'\n'}
+                            Toque no +1 do grupo vencedor.
                         </Text>
-                        <TouchableOpacity style={styles.skipButton} onPress={nextTurn}>
+
+                        <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
                             <Text style={styles.skipButtonText}>Pular Rodada</Text>
                         </TouchableOpacity>
                     </View>
                 ) : (
                     <View style={styles.placeholder}>
+                        <Mic color="#333" size={60} />
                         <Text style={styles.placeholderText}>
-                            Vez de <Text style={styles.highlight}>{currentGenerator?.name}</Text>
+                            Preparados para a batalha?
                         </Text>
                         <Text style={styles.subPlaceholderText}>
                             Toque em "Gerar Palavra" para começar
@@ -115,6 +151,13 @@ const GameScreen = ({ participants, language, onUpdateParticipants, onExit }) =>
                     </TouchableOpacity>
                 )}
             </View>
+
+            <SongExamplesModal
+                visible={showSongModal}
+                onClose={() => setShowSongModal(false)}
+                word={currentWordObj?.palavra}
+                songs={currentWordObj?.musicas}
+            />
         </SafeAreaView>
     );
 };
@@ -132,7 +175,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         borderBottomWidth: 1,
         borderBottomColor: '#333',
-        marginBottom: 20,
+        marginBottom: 15,
     },
     exitButton: {
         padding: 5,
@@ -156,36 +199,34 @@ const styles = StyleSheet.create({
     },
     instructionText: {
         color: '#AAA',
-        marginTop: 20,
+        marginTop: 15,
         fontSize: 14,
         textAlign: 'center',
+        lineHeight: 22,
     },
     placeholder: {
         alignItems: 'center',
         justifyContent: 'center',
     },
     placeholderText: {
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: 'bold',
-        color: '#888',
+        color: '#555',
+        marginTop: 15,
         marginBottom: 10,
         textAlign: 'center',
     },
-    highlight: {
-        color: '#00E5FF',
-        textTransform: 'uppercase',
-    },
     subPlaceholderText: {
         fontSize: 16,
-        color: '#555',
+        color: '#444',
     },
     controls: {
-        padding: 30,
-        paddingBottom: 50,
+        padding: 25,
+        paddingBottom: 40,
         justifyContent: 'flex-end',
     },
     generateButton: {
-        backgroundColor: '#00E5FF', // Cyan
+        backgroundColor: '#00E5FF',
         paddingVertical: 20,
         borderRadius: 50,
         flexDirection: 'row',
@@ -204,7 +245,7 @@ const styles = StyleSheet.create({
         marginLeft: 10,
     },
     skipButton: {
-        marginTop: 30,
+        marginTop: 20,
         padding: 10,
     },
     skipButtonText: {

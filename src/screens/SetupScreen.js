@@ -1,51 +1,29 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Alert, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Users, Plus, Trash2, Play, Globe } from 'lucide-react-native';
+import { Users, Play, Music } from 'lucide-react-native';
 
 const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
-    const [name, setName] = useState('');
-    const [participants, setParticipants] = useState([]);
-    const [language, setLanguage] = useState('pt'); // 'pt' ou 'en'
-
-    const addParticipant = () => {
-        if (!name.trim()) return;
-        if (participants.some(p => p.name.toLowerCase() === name.trim().toLowerCase())) {
-            Alert.alert("Ops!", "Esse nome já existe.");
-            return;
-        }
-
-        const newParticipant = {
-            id: Date.now().toString(),
-            name: name.trim(),
-            score: 0
-        };
-
-        setParticipants([...participants, newParticipant]);
-        setName('');
-    };
-
-    const removeParticipant = (id) => {
-        setParticipants(participants.filter(p => p.id !== id));
-    };
+    const [group1Name, setGroup1Name] = useState('');
+    const [group2Name, setGroup2Name] = useState('');
+    const [includeEnglish, setIncludeEnglish] = useState(false);
 
     const handleStart = () => {
-        if (participants.length < 2) {
-            Alert.alert("Quase lá!", "Adicione pelo menos 2 participantes ou times.");
+        if (!group1Name.trim() || !group2Name.trim()) {
+            Alert.alert("Quase lá!", "Preencha o nome dos dois grupos para começar.");
             return;
         }
-        // Agora passamos também o idioma escolhido
-        onStartGame(participants, language);
-    };
+        if (group1Name.trim().toLowerCase() === group2Name.trim().toLowerCase()) {
+            Alert.alert("Ops!", "Os grupos precisam ter nomes diferentes.");
+            return;
+        }
 
-    const LangButton = ({ lang, label }) => (
-        <TouchableOpacity
-            style={[styles.langButton, language === lang && styles.activeLangButton]}
-            onPress={() => setLanguage(lang)}
-        >
-            <Text style={[styles.langText, language === lang && styles.activeLangText]}>{label}</Text>
-        </TouchableOpacity>
-    );
+        const groups = [
+            { id: '1', name: group1Name.trim(), score: 0 },
+            { id: '2', name: group2Name.trim(), score: 0 },
+        ];
+        onStartGame(groups, includeEnglish);
+    };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -54,57 +32,60 @@ const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
                     <TouchableOpacity onPress={onOpenTutorial} style={styles.helpButton}>
                         <Users color="#00E5FF" size={40} />
                     </TouchableOpacity>
-                    <Text style={styles.title}>QUEM VAI JOGAR?</Text>
-                    <Text style={styles.subtitle}>Adicione times ou pessoas</Text>
+                    <Text style={styles.title}>KARAOKE BATTLE</Text>
+                    <Text style={styles.subtitle}>Monte seus dois times!</Text>
                     <TouchableOpacity onPress={onOpenTutorial} style={styles.helpTextContainer}>
                         <Text style={styles.helpText}>Ajuda / Tutorial</Text>
                     </TouchableOpacity>
                 </View>
 
-                <View style={styles.langContainer}>
-                    <Globe color="#888" size={20} style={{ marginRight: 10 }} />
-                    <LangButton lang="pt" label="🇧🇷 PT" />
-                    <LangButton lang="en" label="🇺🇸 EN" />
+                <View style={styles.groupsContainer}>
+                    <View style={styles.groupInputWrapper}>
+                        <Text style={styles.groupLabel}>🔴 GRUPO 1</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Nome do grupo"
+                            placeholderTextColor="#666"
+                            value={group1Name}
+                            onChangeText={setGroup1Name}
+                            returnKeyType="next"
+                        />
+                    </View>
+
+                    <Text style={styles.vsText}>VS</Text>
+
+                    <View style={styles.groupInputWrapper}>
+                        <Text style={styles.groupLabel}>🔵 GRUPO 2</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Nome do grupo"
+                            placeholderTextColor="#666"
+                            value={group2Name}
+                            onChangeText={setGroup2Name}
+                            returnKeyType="done"
+                        />
+                    </View>
                 </View>
 
-                <View style={styles.inputContainer}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Nome do participante/time"
-                        placeholderTextColor="#666"
-                        value={name}
-                        onChangeText={setName}
-                        onSubmitEditing={addParticipant}
-                        returnKeyType="done"
+                <View style={styles.toggleContainer}>
+                    <Music color="#888" size={20} />
+                    <Text style={styles.toggleLabel}>Incluir palavras em inglês</Text>
+                    <Switch
+                        value={includeEnglish}
+                        onValueChange={setIncludeEnglish}
+                        trackColor={{ false: '#333', true: 'rgba(125, 60, 152, 0.5)' }}
+                        thumbColor={includeEnglish ? '#7D3C98' : '#888'}
                     />
-                    <TouchableOpacity style={styles.addButton} onPress={addParticipant}>
-                        <Plus color="#000" size={24} />
-                    </TouchableOpacity>
                 </View>
-
-                <FlatList
-                    data={participants}
-                    keyExtractor={(item) => item.id}
-                    style={styles.list}
-                    contentContainerStyle={styles.listContent}
-                    renderItem={({ item }) => (
-                        <View style={styles.participantItem}>
-                            <Text style={styles.participantName}>{item.name}</Text>
-                            <TouchableOpacity onPress={() => removeParticipant(item.id)}>
-                                <Trash2 color="#F44336" size={20} />
-                            </TouchableOpacity>
-                        </View>
-                    )}
-                    ListEmptyComponent={
-                        <Text style={styles.emptyText}>Nenhum participante adicionado ainda.</Text>
-                    }
-                />
 
                 <View style={styles.footer}>
                     <TouchableOpacity
-                        style={[styles.startButton, participants.length < 2 && styles.disabledButton]}
+                        style={[
+                            styles.startButton,
+                            (!group1Name.trim() || !group2Name.trim()) && styles.disabledButton,
+                        ]}
                         onPress={handleStart}
-                        disabled={participants.length < 2}
+                        disabled={!group1Name.trim() || !group2Name.trim()}
                     >
                         <Play color="#000" size={24} fill="#000" />
                         <Text style={styles.startButtonText}>INICIAR BATALHA</Text>
@@ -123,17 +104,19 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         padding: 20,
+        justifyContent: 'space-between',
     },
     header: {
         alignItems: 'center',
         marginVertical: 20,
     },
     title: {
-        fontSize: 24,
+        fontSize: 28,
         fontWeight: '900',
         color: '#FFF',
         marginTop: 10,
-        letterSpacing: 2,
+        letterSpacing: 3,
+        fontStyle: 'italic',
     },
     subtitle: {
         fontSize: 16,
@@ -152,83 +135,56 @@ const styles = StyleSheet.create({
         fontSize: 14,
         textDecorationLine: 'underline',
     },
-    langContainer: {
-        flexDirection: 'row',
+    groupsContainer: {
         alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 20,
+        marginVertical: 20,
     },
-    langButton: {
-        paddingVertical: 8,
-        paddingHorizontal: 15,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: '#333',
-        marginHorizontal: 5,
-        backgroundColor: '#1A1A1A',
+    groupInputWrapper: {
+        width: '100%',
+        marginBottom: 10,
     },
-    activeLangButton: {
-        borderColor: '#7D3C98',
-        backgroundColor: 'rgba(125, 60, 152, 0.2)',
-    },
-    langText: {
-        color: '#666',
+    groupLabel: {
+        color: '#CCC',
         fontWeight: 'bold',
-    },
-    activeLangText: {
-        color: '#FFF',
-    },
-    inputContainer: {
-        flexDirection: 'row',
-        marginBottom: 20,
+        fontSize: 14,
+        marginBottom: 8,
+        letterSpacing: 1,
     },
     input: {
-        flex: 1,
         backgroundColor: '#1E1E1E',
         color: '#FFF',
         padding: 15,
-        borderRadius: 10,
-        fontSize: 16,
+        borderRadius: 12,
+        fontSize: 18,
         borderWidth: 1,
         borderColor: '#333',
-        marginRight: 10,
     },
-    addButton: {
-        backgroundColor: '#00E5FF',
-        width: 50,
-        height: 50,
-        borderRadius: 10,
-        justifyContent: 'center',
-        alignItems: 'center',
+    vsText: {
+        color: '#FF007F',
+        fontSize: 32,
+        fontWeight: '900',
+        fontStyle: 'italic',
+        marginVertical: 15,
+        textShadowColor: 'rgba(255, 0, 127, 0.6)',
+        textShadowOffset: { width: 0, height: 0 },
+        textShadowRadius: 15,
     },
-    list: {
-        flex: 1,
-        marginBottom: 20,
-    },
-    listContent: {
-        paddingBottom: 20,
-    },
-    participantItem: {
+    toggleContainer: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: '#1A1A1A',
         padding: 15,
-        borderRadius: 10,
-        marginBottom: 10,
-        borderLeftWidth: 4,
-        borderLeftColor: '#FF007F',
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#333',
+        marginBottom: 20,
+        gap: 10,
     },
-    participantName: {
-        fontSize: 18,
-        color: '#FFF',
-        fontWeight: 'bold',
-    },
-    emptyText: {
-        color: '#555',
-        textAlign: 'center',
-        marginTop: 50,
+    toggleLabel: {
+        color: '#CCC',
         fontSize: 16,
+        flex: 1,
     },
     footer: {
         paddingVertical: 10,

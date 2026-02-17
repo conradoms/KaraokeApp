@@ -8,9 +8,9 @@ import SetupScreen from './src/screens/SetupScreen';
 import TutorialModal from './src/components/TutorialModal';
 
 export default function App() {
-  const [participants, setParticipants] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [gameStarted, setGameStarted] = useState(false);
-  const [language, setLanguage] = useState('pt');
+  const [includeEnglish, setIncludeEnglish] = useState(false);
 
   // Tutorial State
   const [showTutorial, setShowTutorial] = useState(false);
@@ -39,19 +39,19 @@ export default function App() {
     }
   };
 
-  const handleStartGame = (participantsList, selectedLanguage) => {
-    setParticipants(participantsList);
-    setLanguage(selectedLanguage);
+  const handleStartGame = (groupsList, selectedIncludeEnglish) => {
+    setGroups(groupsList);
+    setIncludeEnglish(selectedIncludeEnglish);
     setGameStarted(true);
   };
 
-  const handleUpdateParticipants = (updatedList) => {
-    setParticipants(updatedList);
+  const handleUpdateGroups = (updatedGroups) => {
+    setGroups(updatedGroups);
   };
 
   const handleExitGame = () => {
     setGameStarted(false);
-    setParticipants([]);
+    setGroups([]);
   };
 
   return (
@@ -59,9 +59,9 @@ export default function App() {
       <View style={styles.container}>
         {gameStarted ? (
           <GameScreen
-            participants={participants}
-            language={language}
-            onUpdateParticipants={handleUpdateParticipants}
+            groups={groups}
+            includeEnglish={includeEnglish}
+            onUpdateGroups={handleUpdateGroups}
             onExit={handleExitGame}
           />
         ) : (
