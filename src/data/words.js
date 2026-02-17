@@ -1,40 +1,13 @@
+import { wordsPt1 } from './words_pt_1';
+import { wordsPt2 } from './words_pt_2';
+import { wordsPt3 } from './words_pt_3';
+import { wordsEn } from './words_en';
+
 export const words = {
   pt: [
-    "Amor", "Coração", "Saudade", "Dia", "Noite", "Chuva", "Sol", "Mundo", "Tempo",
-    "Vida", "Sonho", "Festa", "Dança", "Beijo", "Paixão", "Sorte", "Azar", "Lua",
-    "Estrela", "Mar", "Rio", "Vento", "Fogo", "Terra", "Flor", "Jardim", "Casa",
-    "Rua", "Cidade", "Campo", "Estrada", "Viagem", "Carro", "Avião", "Trem",
-    "Barco", "Navio", "Bicicleta", "Moto", "Ônibus", "Caminhão", "Música", "Dança",
-    "Festa", "Show", "Palco", "Luz", "Som", "Voz", "Microfone", "Violão", "Guitarra",
-    "Baixo", "Bateria", "Teclado", "Piano", "Saxofone", "Trompete", "Flauta",
-    "Violino", "Cello", "Contrabaixo", "Hino", "Canção", "Melodia", "Ritmo", "Batida",
-    "Olhos", "Sorriso", "Abraço", "Amigo", "Inimigo", "Verdade", "Mentira", "Segredo",
-    "História", "Memória", "Passado", "Futuro", "Presente", "Amanhã", "Ontem", "Hoje",
-    "Café", "Vinho", "Cerveja", "Água", "Fogo", "Gelo", "Medo", "Coragem", "Força",
-    "Fé", "Esperança", "Deus", "Anjo", "Demônio", "Céu", "Inferno", "Paraíso",
-    "Dinheiro", "Ouro", "Prata", "Diamante", "Pobreza", "Riqueza", "Trabalho", "Férias",
-    "Escola", "Lição", "Prova", "Nota", "Caneta", "Papel", "Carta", "Email", "Telefone",
-    "Celular", "Computador", "Internet", "Rede", "Fio", "Cabo", "Tomada", "Lâmpada",
-    "Desejo", "Vontade", "Necessidade", "Opção", "Escolha", "Decisão", "Caminho", "Direção"
+    ...wordsPt1,
+    ...wordsPt2,
+    ...wordsPt3,
   ],
-  en: [
-    "Love", "Heart", "Miss", "Day", "Night", "Rain", "Sun", "World", "Time",
-    "Life", "Dream", "Party", "Dance", "Kiss", "Passion", "Luck", "Moon",
-    "Star", "Sea", "River", "Wind", "Fire", "Earth", "Flower", "Garden", "Home",
-    "Street", "City", "Field", "Road", "Trip", "Car", "Plane", "Train",
-    "Boat", "Ship", "Bike", "Motorcycle", "Bus", "Truck", "Music", "Dance",
-    "Party", "Show", "Stage", "Light", "Sound", "Voice", "Microphone", "Guitar",
-    "Bass", "Drums", "Keyboard", "Piano", "Saxophone", "Trumpet", "Flute",
-    "Violin", "Cello", "Bass", "Anthem", "Song", "Melody", "Rhythm", "Beat",
-    "Eyes", "Smile", "Hug", "Friend", "Enemy", "Truth", "Lie", "Secret",
-    "History", "Memory", "Past", "Future", "Present", "Tomorrow", "Yesterday", "Today",
-    "Coffee", "Wine", "Beer", "Water", "Fire", "Ice", "Fear", "Courage", "Strength",
-    "Faith", "Hope", "God", "Angel", "Devil", "Sky", "Hell", "Paradise",
-    "Money", "Gold", "Silver", "Diamond", "Poverty", "Wealth", "Work", "Vacation",
-    "School", "Lesson", "Exam", "Grade", "Pen", "Paper", "Letter", "Email", "Phone",
-    "Mobile", "Computer", "Internet", "Network", "Wire", "Cable", "Socket", "Lamp",
-    "Desire", "Will", "Need", "Option", "Choice", "Decision", "Way", "Direction",
-    "Baby", "Girl", "Boy", "Woman", "Man", "Crazy", "Happy", "Sad", "Lonely",
-    "Forever", "Never", "Always", "Together", "Apart", "Believe", "Feel", "Touch"
-  ]
+  en: wordsEn,
 };
