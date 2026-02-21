@@ -33,7 +33,10 @@ const SongExamplesModal = ({ visible, onClose, word, songs }) => {
                             <View style={styles.songItem}>
                                 <Text style={styles.songNumber}>{index + 1}</Text>
                                 <View style={styles.songInfo}>
-                                    <Text style={styles.songText}>🎵 {item}</Text>
+                                    <Text style={styles.songText}>🎵 {item.musica_artista}</Text>
+                                    {item.trecho && item.trecho !== "Trecho não disponível" && (
+                                        <Text style={styles.snippetText}>"{item.trecho}..."</Text>
+                                    )}
                                 </View>
                             </View>
                         )}
@@ -118,6 +121,13 @@ const styles = StyleSheet.create({
         color: '#DDD',
         fontSize: 15,
         lineHeight: 22,
+    },
+    snippetText: {
+        color: '#888',
+        fontSize: 13,
+        fontStyle: 'italic',
+        marginTop: 4,
+        lineHeight: 18,
     },
     emptyText: {
         color: '#555',
