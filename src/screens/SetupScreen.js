@@ -6,8 +6,6 @@ import { Users, Play, Music } from 'lucide-react-native';
 const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
     const [group1Name, setGroup1Name] = useState('');
     const [group2Name, setGroup2Name] = useState('');
-    const [includeEnglish, setIncludeEnglish] = useState(false);
-
     const handleStart = () => {
         if (!group1Name.trim() || !group2Name.trim()) {
             Alert.alert("Quase lá!", "Preencha o nome dos dois grupos para começar.");
@@ -22,7 +20,7 @@ const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
             { id: '1', name: group1Name.trim(), score: 0 },
             { id: '2', name: group2Name.trim(), score: 0 },
         ];
-        onStartGame(groups, includeEnglish);
+        onStartGame(groups);
     };
 
     return (
@@ -65,17 +63,6 @@ const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
                             returnKeyType="done"
                         />
                     </View>
-                </View>
-
-                <View style={styles.toggleContainer}>
-                    <Music color="#888" size={20} />
-                    <Text style={styles.toggleLabel}>Incluir palavras em inglês</Text>
-                    <Switch
-                        value={includeEnglish}
-                        onValueChange={setIncludeEnglish}
-                        trackColor={{ false: '#333', true: 'rgba(125, 60, 152, 0.5)' }}
-                        thumbColor={includeEnglish ? '#7D3C98' : '#888'}
-                    />
                 </View>
 
                 <View style={styles.footer}>

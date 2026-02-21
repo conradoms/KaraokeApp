@@ -11,7 +11,7 @@ import { Mic, RefreshCw, LogOut } from 'lucide-react-native';
 
 const beepSource = require('../../assets/beep.wav');
 
-const GameScreen = ({ groups, includeEnglish, onUpdateGroups, onExit }) => {
+const GameScreen = ({ groups, onUpdateGroups, onExit }) => {
     const [currentWordObj, setCurrentWordObj] = useState(null);
     const [gameActive, setGameActive] = useState(false);
     const [timerRunning, setTimerRunning] = useState(false);
@@ -24,12 +24,8 @@ const GameScreen = ({ groups, includeEnglish, onUpdateGroups, onExit }) => {
     const player = useAudioPlayer(beepSource);
 
     const getWordPool = useCallback(() => {
-        let pool = [...words.pt];
-        if (includeEnglish) {
-            pool = [...pool, ...words.en];
-        }
-        return pool;
-    }, [includeEnglish]);
+        return [...words];
+    }, []);
 
     const generateWord = () => {
         const fullPool = getWordPool();

@@ -10,8 +10,6 @@ import TutorialModal from './src/components/TutorialModal';
 export default function App() {
   const [groups, setGroups] = useState([]);
   const [gameStarted, setGameStarted] = useState(false);
-  const [includeEnglish, setIncludeEnglish] = useState(false);
-
   // Tutorial State
   const [showTutorial, setShowTutorial] = useState(false);
 
@@ -39,9 +37,8 @@ export default function App() {
     }
   };
 
-  const handleStartGame = (groupsList, selectedIncludeEnglish) => {
+  const handleStartGame = (groupsList) => {
     setGroups(groupsList);
-    setIncludeEnglish(selectedIncludeEnglish);
     setGameStarted(true);
   };
 
@@ -60,7 +57,6 @@ export default function App() {
         {gameStarted ? (
           <GameScreen
             groups={groups}
-            includeEnglish={includeEnglish}
             onUpdateGroups={handleUpdateGroups}
             onExit={handleExitGame}
           />
