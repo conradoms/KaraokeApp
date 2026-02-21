@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
-import { X, Mic, CheckCircle, Smartphone, ArrowLeft } from 'lucide-react-native';
+import { X, Users, RotateCcw, Timer, Eye, CheckCircle, ArrowLeft } from 'lucide-react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -16,19 +16,29 @@ const TutorialModal = ({ visible, onClose }) => {
 
     const steps = [
         {
-            icon: <Mic color="#FF007F" size={60} />,
-            title: "Bem-vindo ao Karaoke Battle!",
-            text: "Um jogo de improviso musical para jogar com amigos. Preparem as vozes!",
+            icon: <Users color="#FF007F" size={60} />,
+            title: "Batalha de Grupos",
+            text: "Agora o jogo é entre dois times! Forme os grupos e preparem-se para o duelo.",
         },
         {
-            icon: <Smartphone color="#00E5FF" size={60} />,
-            title: "Como Funciona",
-            text: "O app vai dizer DE QUEM É A VEZ de clicar no botão para gerar uma palavra aleatória.",
+            icon: <RotateCcw color="#00E5FF" size={60} />,
+            title: "Gerar Palavra",
+            text: "O botão é global! Qualquer um gera a palavra, e ela vale para ambos os grupos ao mesmo tempo.",
         },
         {
-            icon: <CheckCircle color="#FFE01B" size={60} />,
-            title: "Pontuação Livre",
-            text: "Apareceu a palavra 'AMOR'? Qualquer um que cantar uma música com essa palavra ganha o ponto! Basta clicar no +1 do nome dele.",
+            icon: <Timer color="#FFE01B" size={60} />,
+            title: "Timer de 30s",
+            text: "Um cronômetro inicia em cada rodada. Você deve começar a cantar antes do BEEP tocar!",
+        },
+        {
+            icon: <Eye color="#A020F0" size={60} />,
+            title: "Dicas de Músicas",
+            text: "Bateu o branco? Clique em 'Ver exemplos' para ver músicas reais com aquela palavra.",
+        },
+        {
+            icon: <CheckCircle color="#4CD964" size={60} />,
+            title: "Pontuação",
+            text: "O grupo que cantar primeiro ganha o ponto! Toque no +1 do lado do vencedor no placar.",
         }
     ];
 

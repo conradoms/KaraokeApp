@@ -9,7 +9,7 @@ import CountdownTimer from '../components/CountdownTimer';
 import SongExamplesModal from '../components/SongExamplesModal';
 import { Mic, RefreshCw, LogOut } from 'lucide-react-native';
 
-const beepSource = require('../../assets/beep.mp3');
+const beepSource = require('../../assets/beep.wav');
 
 const GameScreen = ({ groups, includeEnglish, onUpdateGroups, onExit }) => {
     const [currentWordObj, setCurrentWordObj] = useState(null);
