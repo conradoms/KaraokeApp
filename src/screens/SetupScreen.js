@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Users, Play, Music } from 'lucide-react-native';
+import AdBanner from '../components/AdBanner';
 
 const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
     const [group1Name, setGroup1Name] = useState('');
@@ -79,6 +80,7 @@ const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
                     </TouchableOpacity>
                 </View>
             </View>
+            <AdBanner />
         </SafeAreaView>
     );
 };

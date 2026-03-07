@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import mobileAds from 'react-native-google-mobile-ads';
 import GameScreen from './src/screens/GameScreen';
 import SetupScreen from './src/screens/SetupScreen';
 import TutorialModal from './src/components/TutorialModal';
@@ -15,6 +16,11 @@ export default function App() {
 
   useEffect(() => {
     checkTutorialStatus();
+    mobileAds()
+      .initialize()
+      .then(adapterStatuses => {
+        console.log('AdMob Initialized!', adapterStatuses);
+      });
   }, []);
 
   const checkTutorialStatus = async () => {

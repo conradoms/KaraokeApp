@@ -7,6 +7,7 @@ import ScoreBoard from '../components/ScoreBoard';
 import WordDisplay from '../components/WordDisplay';
 import CountdownTimer from '../components/CountdownTimer';
 import SongExamplesModal from '../components/SongExamplesModal';
+import AdBanner from '../components/AdBanner';
 import { Mic, RefreshCw, LogOut } from 'lucide-react-native';
 
 const beepSource = require('../../assets/beep.wav');
@@ -147,6 +148,8 @@ const GameScreen = ({ groups, onUpdateGroups, onExit }) => {
                     </TouchableOpacity>
                 )}
             </View>
+
+            <AdBanner />
 
             <SongExamplesModal
                 visible={showSongModal}
