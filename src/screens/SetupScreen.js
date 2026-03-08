@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Users, Play, Music } from 'lucide-react-native';
+import { Users, Play, Music, Info } from 'lucide-react-native';
 import AdBanner from '../components/AdBanner';
+import AboutModal from '../components/AboutModal';
+import appConfig from '../../app.json';
 
 const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
     const [group1Name, setGroup1Name] = useState('');
     const [group2Name, setGroup2Name] = useState('');
+    const [showAbout, setShowAbout] = useState(false);
+
+    const version = appConfig.expo.version;
     const handleStart = () => {
         if (!group1Name.trim() || !group2Name.trim()) {
             Alert.alert("Quase lá!", "Preencha o nome dos dois grupos para começar.");
@@ -35,6 +40,11 @@ const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
                     <Text style={styles.subtitle}>Monte seus dois times!</Text>
                     <TouchableOpacity onPress={onOpenTutorial} style={styles.helpTextContainer}>
                         <Text style={styles.helpText}>Ajuda / Tutorial</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={() => setShowAbout(true)} style={styles.aboutButton}>
+                        <Info color="#FFE01B" size={18} />
+                        <Text style={styles.aboutText}>Sobre o App</Text>
                     </TouchableOpacity>
                 </View>
 
@@ -80,6 +90,11 @@ const SetupScreen = ({ onStartGame, onOpenTutorial }) => {
                     </TouchableOpacity>
                 </View>
             </View>
+            <AboutModal
+                visible={showAbout}
+                onClose={() => setShowAbout(false)}
+                version={version}
+            />
             <AdBanner />
         </SafeAreaView>
     );
@@ -123,6 +138,23 @@ const styles = StyleSheet.create({
         color: '#00E5FF',
         fontSize: 14,
         textDecorationLine: 'underline',
+    },
+    aboutButton: {
+        marginTop: 15,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        backgroundColor: 'rgba(255, 224, 27, 0.1)',
+        paddingVertical: 8,
+        paddingHorizontal: 15,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 224, 27, 0.3)',
+    },
+    aboutText: {
+        color: '#FFE01B',
+        fontSize: 14,
+        fontWeight: 'bold',
     },
     groupsContainer: {
         alignItems: 'center',

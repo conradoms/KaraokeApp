@@ -170,11 +170,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingVertical: 15,
+        paddingVertical: 10,
         paddingHorizontal: 20,
         borderBottomWidth: 1,
         borderBottomColor: '#333',
-        marginBottom: 15,
+        marginBottom: 8,
     },
     exitButton: {
         padding: 5,
@@ -198,10 +198,10 @@ const styles = StyleSheet.create({
     },
     instructionText: {
         color: '#AAA',
-        marginTop: 15,
-        fontSize: 14,
+        marginTop: 10,
+        fontSize: 13,
         textAlign: 'center',
-        lineHeight: 22,
+        lineHeight: 20,
     },
     placeholder: {
         alignItems: 'center',
@@ -244,8 +244,8 @@ const styles = StyleSheet.create({
         marginLeft: 10,
     },
     skipButton: {
-        marginTop: 20,
-        padding: 10,
+        marginTop: 15,
+        padding: 8,
     },
     skipButtonText: {
         color: '#555',

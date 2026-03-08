@@ -1,13 +1,28 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
-import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+import { View, StyleSheet, Platform, Text } from 'react-native';
 
-// AdMob Test ID: ca-app-pub-3940256099942544/9214589741
-const adUnitId = __DEV__ ? TestIds.BANNER : 'ca-app-pub-3940256099942544/9214589741';
+let BannerAd = null;
+let BannerAdSize = null;
+let TestIds = null;
+
+try {
+    const ads = require('react-native-google-mobile-ads');
+    BannerAd = ads.BannerAd;
+    BannerAdSize = ads.BannerAdSize;
+    TestIds = ads.TestIds;
+} catch (e) {
+    console.log('react-native-google-mobile-ads not available (Expo Go?)');
+}
+
+const adUnitId = __DEV__ && TestIds ? TestIds.BANNER : 'ca-app-pub-3940256099942544/9214589741';
 
 const AdBanner = () => {
-    // Only render on Android for now as requested
     if (Platform.OS !== 'android') return null;
+
+    // Se o módulo nativo não está disponível, não renderiza nada
+    if (!BannerAd) {
+        return <View style={styles.container}><Text style={styles.fallbackText}>Ad (dev build only)</Text></View>;
+    }
 
     return (
         <View style={styles.container}>
@@ -30,10 +45,14 @@ const styles = StyleSheet.create({
         width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#1A1A1A', // Matches app dark theme
+        backgroundColor: '#1A1A1A',
         minHeight: 50,
         borderTopWidth: 1,
         borderTopColor: '#333',
+    },
+    fallbackText: {
+        color: '#555',
+        fontSize: 12,
     },
 });
 

@@ -3,10 +3,16 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import mobileAds from 'react-native-google-mobile-ads';
 import GameScreen from './src/screens/GameScreen';
 import SetupScreen from './src/screens/SetupScreen';
 import TutorialModal from './src/components/TutorialModal';
+
+let mobileAds = null;
+try {
+  mobileAds = require('react-native-google-mobile-ads').default;
+} catch (e) {
+  console.log('react-native-google-mobile-ads not available (Expo Go?)');
+}
 
 export default function App() {
   const [groups, setGroups] = useState([]);
@@ -16,11 +22,20 @@ export default function App() {
 
   useEffect(() => {
     checkTutorialStatus();
-    mobileAds()
-      .initialize()
-      .then(adapterStatuses => {
-        console.log('AdMob Initialized!', adapterStatuses);
-      });
+
+    // Inicialização segura do AdMob
+    if (mobileAds) {
+      try {
+        mobileAds()
+          .initialize()
+          .then(adapterStatuses => {
+            console.log('AdMob Initialized!', adapterStatuses);
+          })
+          .catch(e => console.log('AdMob initialization error:', e));
+      } catch (err) {
+        console.log('AdMob initialization skipped');
+      }
+    }
   }, []);
 
   const checkTutorialStatus = async () => {
